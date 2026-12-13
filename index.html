@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DataVista: dashboard analisis penjualan menggunakan dataset transaksi retail publik dari UCI Machine Learning Repository.">
+  <meta name="theme-color" content="#142044">
+  <title>DataVista | Analisis Penjualan Online Retail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="#beranda">
+        <span class="brand-icon">D</span>
+        <span><b>DataVista</b><small>VISUAL ANALYTICS</small></span>
+      </a>
+      <p class="menu-label">MENU UTAMA</p>
+      <a class="menu-item active" href="#beranda" aria-current="page"><span>▦</span> Ringkasan</a>
+      <a class="menu-item" href="#visualisasi"><span>▥</span> Visualisasi</a>
+      <a class="menu-item" href="#insight"><span>✧</span> Insight Data</a>
+      <a class="menu-item" href="#sumber-data"><span>▤</span> Sumber Data</a>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-decoration">✦</div>
+        <b>Data menjadi cerita.</b>
+        <p>Temukan pola penjualan dari transaksi retail yang tercatat.</p>
+        <small>PUBLIC DATA ANALYTICS</small>
+      </div>
+    </aside>
+
+    <main class="main" id="beranda">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">DATAVISTA / SALES OVERVIEW</p>
+          <h1>Dashboard Analisis Penjualan</h1>
+          <p class="subtitle">Analisis transaksi retail historis berdasarkan dataset publik UCI Machine Learning Repository.</p>
+        </div>
+        <div class="period" id="periodBadge"><span class="status-dot"></span> MEMUAT PERIODE</div>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="hero-kicker">REAL-WORLD RETAIL TRANSACTIONS</p>
+          <h2>Kenali performa.<br><span>Pahami pola penjualan.</span></h2>
+          <p>Jelajahi nilai penjualan, tren transaksi, produk unggulan, dan kontribusi negara berdasarkan catatan transaksi retail yang dipublikasikan untuk penelitian.</p>
+        </div>
+        <div class="hero-graphic" aria-hidden="true">
+          <div class="orb orb-one"></div><div class="orb orb-two"></div>
+          <div class="mini-bars"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="mini-trend"></div><div class="mini-point"></div>
+        </div>
+      </section>
+
+      <section class="data-panel" aria-label="Sumber dan kontrol dataset">
+        <div class="data-panel-top">
+          <div class="source-status">
+            <span class="status-dot loading" id="sourceDot"></span>
+            <div>
+              <strong id="sourceStatus">Menghubungkan ke dataset publik...</strong>
+              <small id="sourceMeta">UCI Online Retail · transaksi historis · mata uang GBP</small>
+            </div>
+          </div>
+          <div class="data-actions">
+            <button class="btn btn-primary" id="reloadPublicBtn" type="button">↻ Muat Data Publik</button>
+            <label class="btn btn-light" for="fileInput">↑ Impor CSV / Excel</label>
+            <input id="fileInput" type="file" accept=".csv,.xlsx,.xls" hidden>
+          </div>
+        </div>
+        <div class="filter-row">
+          <div class="filter-title"><span>⌕</span> Filter analisis</div>
+          <label class="filter-control">Tahun
+            <select id="yearFilter" disabled><option value="all">Semua tahun</option></select>
+          </label>
+          <label class="filter-control">Negara
+            <select id="countryFilter" disabled><option value="all">Semua negara</option></select>
+          </label>
+          <button class="reset-btn" id="resetFilters" type="button" disabled>Reset filter</button>
+        </div>
+        <div class="data-footnote" id="dataFootnote">Data akan dimuat dari sumber publik. Dataset ini bukan data penjualan langsung (real-time).</div>
+        <div class="error-message" id="errorMessage" role="alert" hidden></div>
+      </section>
+
+      <section class="kpi-grid" aria-label="Indikator utama">
+        <article class="kpi">
+          <div class="kpi-head"><span>Nilai Penjualan Bersih</span><span class="kpi-icon purple">£</span></div>
+          <strong id="totalRevenue">—</strong>
+          <small id="revenueNote">Menunggu dataset</small>
+        </article>
+        <article class="kpi">
+          <div class="kpi-head"><span>Total Invoice</span><span class="kpi-icon blue">▤</span></div>
+          <strong id="invoiceCount">—</strong>
+          <small>Nomor invoice unik setelah pembersihan</small>
+        </article>
+        <article class="kpi">
+          <div class="kpi-head"><span>Unit Bersih</span><span class="kpi-icon orange">▣</span></div>
+          <strong id="quantitySold">—</strong>
+          <small>Jumlah unit setelah retur tercatat</small>
+        </article>
+        <article class="kpi">
+          <div class="kpi-head"><span>Pelanggan Unik</span><span class="kpi-icon green">♙</span></div>
+          <strong id="customerCount">—</strong>
+          <small>Berdasarkan Customer ID yang tersedia</small>
+        </article>
+      </section>
+
+      <section class="section-title" id="visualisasi">
+        <div><p class="eyebrow">DATA EXPLORATION</p><h2>Visualisasi Penjualan</h2></div>
+        <span>LINE · BAR · PIE CHART</span>
+      </section>
+
+      <section class="charts">
+        <article class="chart-card full">
+          <div class="chart-heading">
+            <div><h3>Tren Penjualan Bulanan</h3><p>Nilai penjualan bersih berdasarkan bulan transaksi</p></div>
+            <span class="chart-type">LINE CHART</span>
+          </div>
+          <div class="canvas-area line-area"><canvas id="lineChart" aria-label="Grafik garis penjualan bulanan"></canvas></div>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-heading">
+            <div><h3>10 Produk dengan Penjualan Tertinggi</h3><p>Peringkat produk berdasarkan nilai penjualan bersih</p></div>
+            <span class="chart-type">BAR CHART</span>
+          </div>
+          <div class="canvas-area bar-area"><canvas id="barChart" aria-label="Grafik batang produk teratas"></canvas></div>
+        </article>
+
+        <article class="chart-card">
+          <div class="chart-heading">
+            <div><h3>Kontribusi Penjualan per Negara</h3><p>Lima negara teratas dan gabungan negara lainnya</p></div>
+            <span class="chart-type">PIE CHART</span>
+          </div>
+          <div class="canvas-area pie-area"><canvas id="pieChart" aria-label="Diagram pie kontribusi negara"></canvas></div>
+        </article>
+      </section>
+
+      <section class="insight" id="insight">
+        <div class="insight-icon">✧</div>
+        <div>
+          <p class="eyebrow">KEY INSIGHT</p>
+          <h3>Ringkasan temuan dari data</h3>
+          <p id="insightText">Insight akan dibuat otomatis setelah dataset berhasil dimuat.</p>
+        </div>
+      </section>
+
+      <section class="source-card" id="sumber-data">
+        <div class="source-card-heading">
+          <div><p class="eyebrow">DATA PROVENANCE</p><h3>Sumber dan metodologi data</h3></div>
+          <span class="source-badge">PUBLIC DATASET</span>
+        </div>
+        <p>Dataset <b>Online Retail</b> diterbitkan oleh UCI Machine Learning Repository. Data berisi transaksi sebuah perusahaan retail online yang berbasis di Inggris, dengan periode 1 Desember 2010 sampai 9 Desember 2011. Nilai harga menggunakan Pound Sterling (GBP).</p>
+        <div class="source-links">
+          <a href="https://archive.ics.uci.edu/dataset/352/online+retail" target="_blank" rel="noopener">Halaman dataset resmi UCI ↗</a>
+          <a href="https://doi.org/10.24432/C5BW33" target="_blank" rel="noopener">DOI dataset ↗</a>
+          <a href="https://github.com/dbdmg/data-science-lab/blob/master/datasets/online_retail.csv" target="_blank" rel="noopener">CSV mirror untuk pemuatan data ↗</a>
+        </div>
+        <div class="method-box">
+          <b>Metode pengolahan:</b>
+          <span>Invoice yang diawali huruf C dikeluarkan karena menandakan pembatalan. Baris dengan tanggal tidak valid, kuantitas nol, harga satuan nol/tidak valid, atau deskripsi produk kosong tidak dihitung. Kuantitas negatif pada invoice non-pembatalan tetap dipertahankan sebagai retur agar nilai penjualan bersih mencerminkan pengurangannya.</span>
+        </div>
+        <p class="license-note">Atribusi: Chen, D. (2015). <i>Online Retail</i> [Dataset]. UCI Machine Learning Repository. DOI: 10.24432/C5BW33. Lisensi: CC BY 4.0. Dataset historis ini bukan data real-time.</p>
+      </section>
+
+      <footer class="footer">
+        <span>© DataVista · Dashboard Analisis Penjualan</span>
+        <span>HTML · CSS · JavaScript · Chart.js</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

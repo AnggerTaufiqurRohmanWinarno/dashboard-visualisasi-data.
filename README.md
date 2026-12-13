@@ -1,0 +1,73 @@
+# DataVista — Dashboard Analisis Penjualan
+
+Dashboard web untuk menganalisis transaksi retail berdasarkan dataset publik **Online Retail** dari UCI Machine Learning Repository. Dashboard dibuat menggunakan HTML, CSS, JavaScript, dan Chart.js.
+
+## Dataset dan sumber
+
+- **Nama:** Online Retail
+- **Penerbit:** UCI Machine Learning Repository
+- **Pembuat:** Daqing Chen
+- **Periode transaksi:** 1 Desember 2010–9 Desember 2011
+- **Objek:** perusahaan retail online non-store yang berbasis di Inggris
+- **Mata uang sumber:** Pound Sterling (GBP)
+- **Jumlah observasi pada sumber UCI:** 541.909 baris
+- **Lisensi:** Creative Commons Attribution 4.0 International (CC BY 4.0)
+- **Halaman resmi:** https://archive.ics.uci.edu/dataset/352/online+retail
+- **DOI:** https://doi.org/10.24432/C5BW33
+
+Aplikasi memuat CSV publik melalui mirror edukasional yang dirujuk dalam materi Politecnico di Torino:
+https://raw.githubusercontent.com/dbdmg/data-science-lab/master/datasets/online_retail.csv
+
+Mirror tersebut digunakan sebagai jalur pengambilan data CSV; sumber dataset dan atribusi tetap mengacu pada UCI Machine Learning Repository.
+
+## Fitur dashboard
+
+1. KPI nilai penjualan bersih, jumlah invoice, unit bersih, dan pelanggan unik.
+2. Line Chart tren penjualan bulanan.
+3. Bar Chart 10 produk dengan nilai penjualan tertinggi.
+4. Pie Chart kontribusi nilai penjualan berdasarkan negara.
+5. Filter tahun dan negara.
+6. Impor dataset alternatif dalam format CSV, XLSX, atau XLS.
+7. Insight ringkas yang dihitung dari data yang sedang difilter.
+8. Tampilan responsif untuk desktop dan smartphone.
+
+## Definisi dan pembersihan data
+
+- Baris dengan `InvoiceNo` yang diawali huruf `C` dikeluarkan karena menandakan invoice pembatalan.
+- Baris dengan tanggal tidak valid, deskripsi produk kosong, kuantitas nol, atau `UnitPrice` tidak valid/tidak positif dikeluarkan.
+- Kuantitas negatif pada invoice non-pembatalan tetap dipertahankan sebagai retur. Nilai baris dihitung dengan `Quantity × UnitPrice`, sehingga retur mengurangi nilai penjualan bersih.
+- `CustomerID` kosong tidak menghapus transaksi dari perhitungan penjualan, tetapi tidak dihitung sebagai pelanggan unik.
+- Nilai penjualan ditampilkan dalam GBP, sesuai mata uang sumber. Tidak ada konversi ke Rupiah.
+
+## Cara menjalankan
+
+1. Unduh atau clone repository.
+2. Pastikan `index.html`, `style.css`, `app.js`, dan `README.md` berada di folder yang sama.
+3. Buka folder melalui Visual Studio Code.
+4. Jalankan `index.html` dengan Live Server atau browser.
+5. Pastikan koneksi internet tersedia karena Chart.js, Papa Parse, SheetJS, font, dan CSV publik dimuat melalui CDN/sumber eksternal.
+
+Saat halaman dibuka, aplikasi mencoba memuat dataset publik secara otomatis. Jika sumber CSV tidak dapat dijangkau karena jaringan atau pembatasan browser, klik **Muat Data Publik** untuk mencoba kembali, atau unduh CSV dari tautan sumber dan gunakan tombol **Impor CSV / Excel**.
+
+## Struktur folder
+
+```text
+datavista-public-retail/
+├── index.html
+├── style.css
+├── app.js
+└── README.md
+```
+
+## Deployment
+
+Repository dapat diunggah ke GitHub dan diimpor ke Vercel sebagai static website. Tidak diperlukan backend untuk dashboard ini. Vercel memberikan URL publik dengan domain `vercel.app`.
+
+## Batasan interpretasi
+
+Dataset ini merupakan data historis, bukan data transaksi terkini atau real-time. Hasil analisis hanya menggambarkan transaksi yang tersedia pada dataset sumber, dan tidak boleh ditafsirkan sebagai performa perusahaan retail pada tahun berjalan.
+
+## Sitasi dataset
+
+Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33. Lisensi CC BY 4.0.
+#
